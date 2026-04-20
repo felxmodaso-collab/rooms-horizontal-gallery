@@ -10,12 +10,19 @@
 <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=DM+Mono:wght@300;400;500&display=swap" rel="stylesheet" />
 <style>
   :root {
-    --bone: #f5f0e8;
-    --ink: #0e0d0b;
-    --ink-soft: #4a4640;
-    --dim: #9a938a;
-    --rule: rgba(14,13,11,0.1);
-    --ac: #b7432f; /* oxblood-russet */
+    --bone: #f1ebe0;
+    --bone-2: #e8e1d3;
+    --ink: #16130f;
+    --ink-2: #403a33;
+    --ink-3: #7a7067;
+    --dim: #a89e92;
+    --rule: rgba(22,19,15,0.12);
+    --rule-soft: rgba(22,19,15,0.06);
+    --ac: #b0432a;
+    --ac-2: #d68566;
+    --night: #0c1118;
+    --night-2: #1a2130;
+    --peach: #ffb48c;
   }
   * { margin: 0; padding: 0; box-sizing: border-box; }
   html, body { height: 100%; overflow: hidden; }
@@ -28,7 +35,7 @@
     line-height: 1.5;
     letter-spacing: 0.01em;
   }
-  h1, h2, h3, .serif {
+  .serif, h1, h2, h3 {
     font-family: 'Instrument Serif', serif;
     font-weight: 400;
     letter-spacing: -0.005em;
@@ -39,25 +46,30 @@
   /* --- FIXED HUD --- */
   .hud {
     position: fixed; top: 0; left: 0; right: 0;
-    padding: 1.5rem 2rem;
+    padding: 1.4rem 2.2rem;
     display: grid; grid-template-columns: 1fr auto 1fr;
     align-items: center;
-    z-index: 20;
+    z-index: 30;
     pointer-events: none;
+    background: linear-gradient(to bottom, rgba(241,235,224,0.94), rgba(241,235,224,0));
   }
   .hud > * { pointer-events: auto; }
   .brand {
     font-family: 'Instrument Serif', serif;
-    font-size: 1.85rem; font-style: italic;
+    font-size: 1.95rem; font-style: italic;
     letter-spacing: -0.02em;
   }
-  .hud-center {
-    display: flex; gap: 0.6rem; align-items: center;
+  .brand sup {
+    font-family: 'DM Mono'; font-size: 9.5px; font-style: normal;
+    vertical-align: super; color: var(--ink-3);
+    letter-spacing: 0.25em; text-transform: uppercase;
+    margin-left: 0.35rem;
   }
+  .hud-center { display: flex; gap: 0.6rem; align-items: center; }
   .plan {
     display: flex; gap: 6px; align-items: center;
-    padding: 6px 10px;
-    background: rgba(245,240,232,0.85);
+    padding: 7px 12px;
+    background: rgba(232,225,211,0.88);
     backdrop-filter: blur(6px);
     border: 1px solid var(--rule);
     border-radius: 100px;
@@ -65,31 +77,32 @@
   .plan-dot {
     width: 10px; height: 10px; border-radius: 2px;
     background: transparent;
-    border: 1px solid var(--ink-soft);
+    border: 1px solid var(--ink-2);
     cursor: pointer;
-    transition: all 0.2s;
+    transition: all 0.25s;
   }
   .plan-dot:hover { background: var(--dim); }
-  .plan-dot.current { background: var(--ac); border-color: var(--ac); transform: scale(1.15); }
+  .plan-dot.current { background: var(--ac); border-color: var(--ac); transform: scale(1.2); }
   .hud-right {
     text-align: right;
     font-size: 10.5px; letter-spacing: 0.2em; text-transform: uppercase;
-    color: var(--ink-soft);
+    color: var(--ink-3);
   }
   .hud-right .now {
     font-family: 'Instrument Serif', serif; font-style: italic;
     text-transform: none; letter-spacing: 0;
-    color: var(--ac); font-size: 15px;
+    color: var(--ac); font-size: 17px;
     display: block;
-    margin-bottom: 2px;
+    margin-bottom: 1px;
   }
 
   /* --- HINT BAND BOTTOM --- */
   .hint {
-    position: fixed; bottom: 1.3rem; left: 2rem; right: 2rem;
+    position: fixed; bottom: 1.3rem; left: 2.2rem; right: 2.2rem;
     display: flex; justify-content: space-between;
     font-size: 10.5px; letter-spacing: 0.2em; text-transform: uppercase;
-    color: var(--dim); z-index: 20; pointer-events: none;
+    color: var(--dim); z-index: 30; pointer-events: none;
+    mix-blend-mode: multiply;
   }
   .hint kbd {
     font-family: 'DM Mono', monospace;
@@ -104,174 +117,364 @@
     display: flex;
     width: max-content;
     height: 100vh;
-    transition: transform 0.7s cubic-bezier(0.22, 1, 0.36, 1);
+    transition: transform 0.8s cubic-bezier(0.22, 1, 0.36, 1);
   }
   .room {
     width: 100vw; height: 100vh;
     flex-shrink: 0;
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    padding: 5.5rem 4rem 4rem;
-    gap: 4rem;
-    align-items: center;
     position: relative;
+    display: grid;
+    grid-template-columns: 1.05fr 1fr;
+    grid-template-rows: 1fr;
+    align-items: stretch;
+    padding: 5.5rem 0 4rem 0;
   }
-  .room[data-side="right"] { grid-template-columns: 1.1fr 1fr; }
-  .room[data-side="left"] { grid-template-columns: 1fr 1.1fr; }
-  .room[data-side="left"] .room-text { order: 2; }
-  .room[data-side="left"] .room-art { order: 1; }
 
+  /* Background roman numeral — visual anchor */
+  .room-num-bg {
+    position: absolute;
+    right: 48%;
+    top: 45%;
+    transform: translate(50%, -50%);
+    font-family: 'Instrument Serif', serif;
+    font-style: italic;
+    font-size: clamp(28rem, 52vw, 52rem);
+    line-height: 0.8;
+    color: rgba(176, 67, 42, 0.045);
+    letter-spacing: -0.04em;
+    pointer-events: none;
+    user-select: none;
+    z-index: 0;
+    white-space: nowrap;
+  }
+
+  /* --- Text column (left or right depending on data-side) --- */
   .room-text {
-    display: flex; flex-direction: column; gap: 1.5rem;
-    max-width: 36ch;
-    justify-self: end;
+    position: relative; z-index: 2;
+    display: flex; flex-direction: column; gap: 1.4rem;
+    align-self: center;
+    padding: 0 clamp(2rem, 5vw, 5rem);
+    max-width: 560px;
   }
   .room-no {
     font-family: 'Instrument Serif', serif;
     font-style: italic;
-    font-size: 1.6rem; color: var(--ac);
-    margin-bottom: -0.5rem;
+    font-size: 1.4rem; color: var(--ac);
+    margin-bottom: -0.2rem;
+    display: flex; align-items: center; gap: 0.7rem;
+  }
+  .room-no::before {
+    content: ''; display: inline-block;
+    width: 36px; height: 1px; background: var(--ac); opacity: 0.55;
   }
   .room-title {
     font-family: 'Instrument Serif', serif;
-    font-size: clamp(2.8rem, 5vw, 4.5rem);
+    font-size: clamp(3rem, 5.2vw, 5rem);
+    color: var(--ink);
   }
   .room-title em { color: var(--ac); }
   .meta {
-    padding: 1.2rem 0 0.8rem;
+    padding: 1rem 0 0.9rem;
     border-top: 1px solid var(--rule);
     border-bottom: 1px solid var(--rule);
-    display: grid; grid-template-columns: auto 1fr; gap: 0.7rem 1.5rem;
-    font-size: 12px; color: var(--ink-soft);
+    display: grid; grid-template-columns: 9.5rem 1fr;
+    gap: 0.55rem 1.25rem;
+    font-size: 12px; color: var(--ink-2);
+    margin-top: 0.2rem;
   }
   .meta dt {
     font-size: 10.5px; letter-spacing: 0.18em; text-transform: uppercase;
-    color: var(--dim);
+    color: var(--ink-3);
+    align-self: baseline;
   }
   .meta dd {
     font-family: 'Instrument Serif', serif; font-style: italic;
-    font-size: 1.15rem; color: var(--ink); letter-spacing: 0;
+    font-size: 1.1rem; color: var(--ink); letter-spacing: 0;
+    line-height: 1.3;
   }
   .room-text p {
-    font-size: 13.5px;
-    color: var(--ink-soft);
-    line-height: 1.65;
-    max-width: 34ch;
+    font-size: 13px;
+    color: var(--ink-2);
+    line-height: 1.7;
+    max-width: 42ch;
+  }
+  .tag-row {
+    display: flex; gap: 0.4rem; flex-wrap: wrap; align-items: center;
+    margin-top: 0.3rem;
   }
   .tag {
-    display: inline-block;
-    margin-top: 0.4rem;
     padding: 3px 9px;
     border: 1px solid var(--ac);
     color: var(--ac);
     font-size: 10px; letter-spacing: 0.15em; text-transform: uppercase;
   }
+  .tag.soft {
+    border-color: var(--rule);
+    color: var(--ink-3);
+  }
 
+  /* Image column */
   .room-art {
     position: relative;
-    height: 78vh;
+    align-self: stretch;
     display: flex; align-items: center; justify-content: center;
+    padding: 0 clamp(2rem, 4vw, 4rem);
     overflow: hidden;
-    transition: transform 0.6s ease;
+  }
+  .room-art-frame {
+    position: relative;
+    width: 100%; height: 100%;
+    max-height: 78vh;
+    display: flex; align-items: center; justify-content: center;
   }
   .room-art img {
     max-width: 100%; max-height: 100%;
     width: auto; height: auto;
     object-fit: contain;
-    box-shadow: 0 24px 80px rgba(0,0,0,0.12);
-    transition: transform 0.6s cubic-bezier(0.22, 1, 0.36, 1);
+    box-shadow:
+      0 30px 60px rgba(22,19,15,0.15),
+      0 8px 20px rgba(22,19,15,0.08);
+    transition: transform 0.7s cubic-bezier(0.22, 1, 0.36, 1);
   }
-  .room-art:hover img { transform: scale(1.03) rotate(-0.3deg); }
+  .room-art:hover img { transform: scale(1.018) rotate(-0.3deg); }
+  .art-caption {
+    position: absolute; bottom: -2.1rem; left: 0; right: 0;
+    text-align: center;
+    font-size: 10px; letter-spacing: 0.2em; text-transform: uppercase;
+    color: var(--ink-3);
+  }
 
-  /* --- SPECIAL ROOMS --- */
-  /* Room 1: intro (text-only entrance) */
+  /* Side swap */
+  .room[data-side="left"] .room-text { order: 2; }
+  .room[data-side="left"] .room-art  { order: 1; }
+  .room[data-side="left"] .room-num-bg { left: 48%; right: auto; transform: translate(-50%, -50%); }
+
+  /* --- SPECIAL ROOM: intro (0) --- */
   .room[data-id="0"] {
     grid-template-columns: 1fr;
-    justify-items: center; text-align: center;
-    gap: 2rem; padding: 5rem 4rem;
+    padding-top: 5.5rem;
+    padding-bottom: 4rem;
+    justify-items: center;
+    align-items: center;
   }
   .room[data-id="0"] .room-text {
-    max-width: 600px; align-items: center;
-    justify-self: center;
+    align-items: center; text-align: center;
+    max-width: 680px;
+    padding: 0 2rem;
+    gap: 2rem;
   }
   .room[data-id="0"] .room-title {
-    font-size: clamp(3.5rem, 9vw, 8rem);
+    font-size: clamp(3.8rem, 10vw, 9rem);
+    letter-spacing: -0.02em;
   }
-  .room[data-id="0"] p { text-align: center; max-width: 44ch; }
-  .arrow-hint {
-    margin-top: 1rem;
+  .room[data-id="0"] p {
+    font-size: 14px; line-height: 1.75; max-width: 48ch;
+    text-align: center; color: var(--ink-2);
+  }
+  .intro-aux {
+    display: grid; grid-template-columns: repeat(4, auto);
+    gap: 2rem; margin-top: 0.5rem;
+    font-size: 11px; letter-spacing: 0.18em; text-transform: uppercase;
+    color: var(--ink-3);
+  }
+  .intro-aux div strong {
+    display: block;
     font-family: 'Instrument Serif', serif; font-style: italic;
-    font-size: 1.3rem; color: var(--ac);
+    font-size: 1.4rem; color: var(--ink); letter-spacing: 0;
+    text-transform: none;
+    margin-bottom: 3px;
   }
-  .arrow-hint::after {
-    content: ' →'; font-style: normal;
-    display: inline-block;
+  .arrow-hint {
+    display: inline-flex; align-items: center; gap: 0.7rem;
+    margin-top: 0.8rem;
+    padding: 0.9rem 1.4rem 0.9rem 1.6rem;
+    background: var(--ink); color: var(--bone);
+    font-family: 'DM Mono';
+    font-size: 11px; letter-spacing: 0.25em; text-transform: uppercase;
+    text-decoration: none;
+    cursor: pointer;
+    border: 0;
+    transition: background 0.2s, transform 0.2s;
+  }
+  .arrow-hint:hover { background: var(--ac); transform: translateX(4px); }
+  .arrow-hint .ar {
+    font-family: 'Instrument Serif', serif; font-style: italic;
+    font-size: 1.2rem; letter-spacing: 0; text-transform: none;
     animation: arrowFloat 1.8s ease-in-out infinite;
+    display: inline-block;
   }
   @keyframes arrowFloat {
     0%, 100% { transform: translateX(0); }
-    50% { transform: translateX(8px); }
+    50% { transform: translateX(6px); }
+  }
+  .room[data-id="0"] .room-num-bg {
+    font-style: italic;
+    font-size: clamp(32rem, 70vw, 64rem);
+    color: rgba(22,19,15,0.035);
+    left: 50%; right: auto; transform: translate(-50%, -50%);
   }
 
-  /* Room VI (neon): dark panel */
+  /* --- SPECIAL ROOM: neon (6) dark --- */
   .room[data-id="6"] {
-    background: #0f1620;
+    background: radial-gradient(ellipse 70% 60% at 70% 50%, #1b2738 0%, var(--night) 60%, #070b10 100%);
     color: var(--bone);
   }
   .room[data-id="6"] .room-title { color: var(--bone); }
-  .room[data-id="6"] .room-title em { color: #ffb892; }
-  .room[data-id="6"] .room-no { color: #ffb892; }
-  .room[data-id="6"] .meta { border-color: rgba(245,240,232,0.15); color: rgba(245,240,232,0.7); }
-  .room[data-id="6"] .meta dt { color: rgba(245,240,232,0.5); }
+  .room[data-id="6"] .room-title em { color: var(--peach); font-style: italic; }
+  .room[data-id="6"] .room-no { color: var(--peach); }
+  .room[data-id="6"] .room-no::before { background: var(--peach); }
+  .room[data-id="6"] .meta {
+    border-color: rgba(241,235,224,0.18);
+    color: rgba(241,235,224,0.75);
+  }
+  .room[data-id="6"] .meta dt { color: rgba(241,235,224,0.55); }
   .room[data-id="6"] .meta dd { color: var(--bone); }
-  .room[data-id="6"] p { color: rgba(245,240,232,0.72); }
-  .room[data-id="6"] .tag { border-color: #ffb892; color: #ffb892; }
+  .room[data-id="6"] p { color: rgba(241,235,224,0.7); }
+  .room[data-id="6"] .tag {
+    border-color: var(--peach); color: var(--peach);
+  }
+  .room[data-id="6"] .tag.soft { border-color: rgba(241,235,224,0.25); color: rgba(241,235,224,0.6); }
+  .room[data-id="6"] .room-num-bg {
+    color: rgba(255,180,140,0.06);
+  }
+  /* warm neon glow behind the artwork */
+  .room[data-id="6"] .room-art-frame::before {
+    content: '';
+    position: absolute;
+    top: 50%; left: 50%;
+    width: 82%; height: 82%;
+    transform: translate(-50%, -50%);
+    background: radial-gradient(circle, rgba(255,180,140,0.35) 0%, rgba(255,180,140,0.12) 45%, transparent 72%);
+    filter: blur(24px);
+    pointer-events: none;
+    z-index: 0;
+  }
+  .room[data-id="6"] .room-art img {
+    box-shadow:
+      0 0 80px rgba(255,180,140,0.25),
+      0 20px 60px rgba(0,0,0,0.55);
+    position: relative; z-index: 1;
+  }
+  .room[data-id="6"] .art-caption { color: rgba(241,235,224,0.5); }
 
-  /* Outro: final */
+  /* --- SPECIAL ROOM: outro (7) --- */
   .room[data-id="7"] {
     grid-template-columns: 1fr;
-    justify-items: center; text-align: center;
-    gap: 2.5rem; padding: 6rem 4rem;
+    justify-items: center;
+    align-items: stretch;
+    padding: 5.5rem 0 4rem 0;
   }
-  .room[data-id="7"] .room-text {
-    max-width: 620px; align-items: center;
-    justify-self: center;
+  .outro-wrap {
+    width: 100%;
+    max-width: 1100px;
+    margin: 0 auto;
+    padding: 0 2.5rem;
+    display: grid;
+    grid-template-columns: 1.2fr 1fr;
+    gap: 4rem;
+    align-items: center;
+    height: 100%;
+    position: relative;
+    z-index: 2;
   }
-  .outro-stats {
-    display: flex; gap: 3rem; margin-top: 2rem;
-    border-top: 1px solid var(--rule); padding-top: 2rem;
+  .outro-main {
+    display: flex; flex-direction: column; gap: 1.6rem;
+    padding-right: 2rem;
+    border-right: 1px solid var(--rule);
   }
-  .outro-stats div { text-align: center; }
-  .outro-stats strong {
-    font-family: 'Instrument Serif', serif; font-style: italic;
-    font-weight: 400; font-size: 2.5rem; color: var(--ac);
-    display: block;
+  .outro-main .room-no { font-size: 1.4rem; }
+  .outro-main .room-title {
+    font-size: clamp(3.2rem, 6.5vw, 6rem);
   }
-  .outro-stats span {
-    font-size: 10.5px; letter-spacing: 0.18em; text-transform: uppercase;
-    color: var(--dim);
+  .outro-main p {
+    font-size: 14px; line-height: 1.7; color: var(--ink-2); max-width: 42ch;
   }
   .outro-cta {
-    display: inline-block;
-    margin-top: 1.5rem;
-    padding: 1rem 1.8rem;
+    display: inline-flex; align-items: center; gap: 0.7rem;
+    align-self: flex-start;
+    padding: 1rem 1.4rem 1rem 1.6rem;
     background: var(--ink); color: var(--bone);
     font-size: 11px; letter-spacing: 0.2em; text-transform: uppercase;
     text-decoration: none;
+    transition: background 0.2s, transform 0.2s;
+    margin-top: 0.4rem;
   }
-  .outro-cta:hover { background: var(--ac); }
+  .outro-cta:hover { background: var(--ac); transform: translateX(4px); }
+  .outro-cta .ar { font-family: 'Instrument Serif', serif; font-style: italic; font-size: 1.2rem; text-transform: none; letter-spacing: 0; }
 
+  .outro-info {
+    display: flex; flex-direction: column; gap: 1.4rem;
+  }
+  .info-block {
+    display: grid; grid-template-columns: 1fr;
+    gap: 0.25rem;
+  }
+  .info-block .info-label {
+    font-size: 10.5px; letter-spacing: 0.18em; text-transform: uppercase;
+    color: var(--ink-3);
+  }
+  .info-block .info-val {
+    font-family: 'Instrument Serif', serif; font-style: italic;
+    font-size: 1.5rem; color: var(--ink); letter-spacing: 0;
+    line-height: 1.2;
+  }
+  .info-block .info-val small {
+    font-family: 'DM Mono'; font-style: normal; font-size: 12px;
+    color: var(--ink-3); display: block; margin-top: 2px;
+    letter-spacing: 0.05em;
+  }
+  .outro-stats {
+    display: grid; grid-template-columns: repeat(3, 1fr);
+    gap: 1.5rem;
+    padding: 1.4rem 0;
+    border-top: 1px solid var(--rule);
+    border-bottom: 1px solid var(--rule);
+  }
+  .outro-stats .stat strong {
+    font-family: 'Instrument Serif', serif; font-style: italic;
+    font-weight: 400; font-size: 2.1rem; color: var(--ac);
+    display: block; line-height: 1;
+    letter-spacing: 0;
+  }
+  .outro-stats .stat span {
+    font-size: 10px; letter-spacing: 0.18em; text-transform: uppercase;
+    color: var(--ink-3);
+    display: block; margin-top: 6px;
+  }
+  .room[data-id="7"] .room-num-bg {
+    font-size: clamp(26rem, 50vw, 48rem);
+    right: 50%; top: 50%;
+    transform: translate(50%, -50%);
+    color: rgba(22,19,15,0.03);
+  }
+
+  /* --- MOBILE --- */
   @media (max-width: 900px) {
-    .room { grid-template-columns: 1fr !important; padding: 5rem 1.5rem 5rem !important; gap: 2rem; }
+    .room {
+      grid-template-columns: 1fr !important;
+      grid-template-rows: auto 1fr;
+      padding: 5rem 1.25rem 4.5rem !important;
+      gap: 1.5rem;
+      align-items: start;
+    }
     .room[data-side="left"] .room-text { order: 0; }
-    .room[data-side="left"] .room-art { order: 0; }
-    .room-text { max-width: 100%; justify-self: start; }
-    .room-art { height: 40vh; }
-    .hud { padding: 1rem 1.25rem; grid-template-columns: auto 1fr; }
+    .room[data-side="left"] .room-art  { order: 0; }
+    .room-text { max-width: 100%; padding: 0; }
+    .room-art { padding: 0; }
+    .room-art-frame { max-height: 48vh; }
+    .room-num-bg { font-size: 28rem !important; opacity: 0.8; }
+    .hud { padding: 0.9rem 1.1rem; grid-template-columns: auto 1fr; }
     .hud-right { display: none; }
     .hud-center { justify-content: flex-end; }
     .hint { display: none; }
-    .outro-stats { flex-direction: column; gap: 1.5rem; }
+    .outro-wrap {
+      grid-template-columns: 1fr !important; gap: 2rem; padding: 0 1.25rem;
+    }
+    .outro-main { border-right: 0; padding-right: 0; }
+    .outro-stats { grid-template-columns: repeat(3, 1fr); gap: 0.5rem; }
+    .outro-stats .stat strong { font-size: 1.5rem; }
+    .room[data-id="0"] .room-title { font-size: 3.6rem; }
+    .intro-aux { grid-template-columns: repeat(2, 1fr); gap: 1rem; }
   }
 </style>
 </head>
@@ -279,15 +482,13 @@
 
 <!-- HUD -->
 <div class="hud">
-  <span class="brand">Rooms</span>
+  <span class="brand">Rooms<sup>msk / 2025</sup></span>
   <div class="hud-center">
-    <div class="plan" id="plan">
-      <!-- dots injected by JS -->
-    </div>
+    <div class="plan" id="plan"></div>
   </div>
   <div class="hud-right">
     <span class="now" id="now-room">Вход</span>
-    <span id="now-meta">0 / 7</span>
+    <span id="now-meta">00 / 07</span>
   </div>
 </div>
 
@@ -296,21 +497,29 @@
 
   <!-- Intro -->
   <section class="room" data-id="0" data-name="Вход">
+    <span class="room-num-bg">r</span>
     <div class="room-text">
-      <span class="room-no"><em>Зал</em> · 0</span>
-      <h1 class="room-title">Шесть<br>залов,<br>один <em>визит</em>.</h1>
+      <span class="room-no"><em>частная галерея</em></span>
+      <h1 class="room-title">Шесть залов,<br>один <em>визит</em>.</h1>
       <p>
-        Выставка без лестниц и без куратора на входе. Перемещайтесь клавишами, колесом, или перетаскивая. Шесть работ — по одной в каждой комнате. Можно вернуться и задержаться.
+        Выставка без лестниц и без куратора на входе. Шесть работ — по одной в каждой комнате. Перемещайтесь клавишами, колесом или перетаскиванием. Можно вернуться и задержаться.
       </p>
-      <span class="arrow-hint">Начните справа</span>
+      <div class="intro-aux">
+        <div><strong>6</strong>залов</div>
+        <div><strong>14 мин</strong>на визит</div>
+        <div><strong>0 ₽</strong>вход</div>
+        <div><strong>до 30.XI</strong>открыто</div>
+      </div>
+      <button class="arrow-hint" onclick="go(1)">начать осмотр <span class="ar">→</span></button>
     </div>
   </section>
 
-  <!-- Room 1: painting -->
-  <section class="room" data-side="right" data-id="1" data-name="Залище">
+  <!-- Room 1 -->
+  <section class="room" data-side="right" data-id="1" data-name="Живопись">
+    <span class="room-num-bg">I</span>
     <div class="room-text">
       <span class="room-no"><em>Зал</em> · I</span>
-      <h2 class="room-title">Фигура,<br>не <em>уверенная</em><br>в фигуре.</h2>
+      <h2 class="room-title">Фигура, не <em>уверенная</em> в фигуре.</h2>
       <dl class="meta">
         <dt>Художник</dt><dd>Вера Новикова</dd>
         <dt>Название</dt><dd>«Не-поза. IV»</dd>
@@ -318,33 +527,51 @@
         <dt>Размер</dt><dd>180 × 140 см</dd>
       </dl>
       <p>Первый зал — живопись. Крупный холст, фигура, которая обрывается там, где начинается сомнение. Работа написана за пять сеансов, без эскиза.</p>
-      <span class="tag">живопись</span>
+      <div class="tag-row">
+        <span class="tag">живопись</span>
+        <span class="tag soft">продаётся · 340 000 ₽</span>
+      </div>
     </div>
-    <div class="room-art"><img src="images/r1.webp" alt="Живопись, Вера Новикова" /></div>
+    <div class="room-art">
+      <div class="room-art-frame">
+        <img src="images/r1.webp" alt="Живопись, Вера Новикова" />
+        <span class="art-caption">I / Вера Новикова · «Не-поза. IV» · 2024</span>
+      </div>
+    </div>
   </section>
 
-  <!-- Room 2: portrait photo -->
+  <!-- Room 2 -->
   <section class="room" data-side="left" data-id="2" data-name="Портрет">
+    <span class="room-num-bg">II</span>
     <div class="room-text">
       <span class="room-no"><em>Зал</em> · II</span>
-      <h2 class="room-title">Смотрит<br>как <em>умеет</em>.</h2>
+      <h2 class="room-title">Смотрит как <em>умеет</em>.</h2>
       <dl class="meta">
         <dt>Художник</dt><dd>Анна Лимонова</dd>
         <dt>Название</dt><dd>«Ольга. 14 секунд»</dd>
-        <dt>Год · Техника</dt><dd>2025 · печать пигментными чернилами</dd>
+        <dt>Год · Техника</dt><dd>2025 · пигментная печать</dd>
         <dt>Тираж</dt><dd>4 + AP</dd>
       </dl>
-      <p>Серия портретов, где каждый снят при выдержке 14 секунд. Модель должна оставаться, а не позировать — и это видно.</p>
-      <span class="tag">фотография</span>
+      <p>Серия портретов, где каждый снят при выдержке четырнадцать секунд. Модель должна оставаться, а не позировать — и это видно.</p>
+      <div class="tag-row">
+        <span class="tag">фотография</span>
+        <span class="tag soft">тираж · 4 из 4</span>
+      </div>
     </div>
-    <div class="room-art"><img src="images/r2.webp" alt="Фотография, Анна Лимонова" /></div>
+    <div class="room-art">
+      <div class="room-art-frame">
+        <img src="images/r2.webp" alt="Фотография, Анна Лимонова" />
+        <span class="art-caption">II / Анна Лимонова · «Ольга. 14 секунд» · 2025</span>
+      </div>
+    </div>
   </section>
 
-  <!-- Room 3: textile -->
-  <section class="room" data-side="right" data-id="3" data-name="Ткань">
+  <!-- Room 3 -->
+  <section class="room" data-side="right" data-id="3" data-name="Текстиль">
+    <span class="room-num-bg">III</span>
     <div class="room-text">
       <span class="room-no"><em>Зал</em> · III</span>
-      <h2 class="room-title">Ткань<br>как <em>время</em>.</h2>
+      <h2 class="room-title">Ткань как <em>время</em>.</h2>
       <dl class="meta">
         <dt>Художник</dt><dd>Marta Kimura</dd>
         <dt>Название</dt><dd>«Оттепель, шестая»</dd>
@@ -352,16 +579,25 @@
         <dt>Размер</dt><dd>320 × 210 см</dd>
       </dl>
       <p>Гобелен, над которым художница работала одиннадцать месяцев. Фрагменты ткались в разные сезоны — в тоне каждой полосы виден год.</p>
-      <span class="tag">текстиль</span>
+      <div class="tag-row">
+        <span class="tag">текстиль</span>
+        <span class="tag soft">продаётся · 620 000 ₽</span>
+      </div>
     </div>
-    <div class="room-art"><img src="images/r3.webp" alt="Текстиль, Marta Kimura" /></div>
+    <div class="room-art">
+      <div class="room-art-frame">
+        <img src="images/r3.webp" alt="Текстиль, Marta Kimura" />
+        <span class="art-caption">III / Marta Kimura · «Оттепель, шестая» · 2024</span>
+      </div>
+    </div>
   </section>
 
-  <!-- Room 4: bronze -->
+  <!-- Room 4 -->
   <section class="room" data-side="left" data-id="4" data-name="Бронза">
+    <span class="room-num-bg">IV</span>
     <div class="room-text">
       <span class="room-no"><em>Зал</em> · IV</span>
-      <h2 class="room-title">Два —<br>и уже не <em>два</em>.</h2>
+      <h2 class="room-title">Два — и уже не <em>два</em>.</h2>
       <dl class="meta">
         <dt>Художник</dt><dd>Р. Мукагов</dd>
         <dt>Название</dt><dd>«Ни один из них»</dd>
@@ -369,59 +605,106 @@
         <dt>Размер</dt><dd>140 × 60 × 55 см</dd>
       </dl>
       <p>Литьё с восковой модели. Две фигуры соединены в одну в той точке, где начинается плечо. Патина была выбрана на глаз — за сорок секунд работы с пламенем.</p>
-      <span class="tag">скульптура</span>
+      <div class="tag-row">
+        <span class="tag">скульптура</span>
+        <span class="tag soft">продаётся · 1 450 000 ₽</span>
+      </div>
     </div>
-    <div class="room-art"><img src="images/r4.webp" alt="Скульптура, Мукагов" /></div>
+    <div class="room-art">
+      <div class="room-art-frame">
+        <img src="images/r4.webp" alt="Скульптура, Мукагов" />
+        <span class="art-caption">IV / Р. Мукагов · «Ни один из них» · 2023</span>
+      </div>
+    </div>
   </section>
 
-  <!-- Room 5: mixed media -->
+  <!-- Room 5 -->
   <section class="room" data-side="right" data-id="5" data-name="Коллаж">
+    <span class="room-num-bg">V</span>
     <div class="room-text">
       <span class="room-no"><em>Зал</em> · V</span>
-      <h2 class="room-title">Чужие<br>страницы,<br><em>своя</em> книга.</h2>
+      <h2 class="room-title">Чужие страницы, <em>своя</em> книга.</h2>
       <dl class="meta">
         <dt>Художник</dt><dd>Люба Резник</dd>
         <dt>Название</dt><dd>«Тихий октябрь»</dd>
         <dt>Год · Техника</dt><dd>2024 · коллаж, сусальное золото, бумага 1960-х</dd>
         <dt>Размер</dt><dd>60 × 60 см</dd>
       </dl>
-      <p>Работа из найденной бумаги. Страницы газеты и альбома, разрезанные по одному правилу — расстояние между ними равно ширине строки, не больше.</p>
-      <span class="tag">коллаж</span>
+      <p>Работа из найденной бумаги. Страницы газеты и альбома, разрезанные по одному правилу: расстояние между ними равно ширине строки, не больше.</p>
+      <div class="tag-row">
+        <span class="tag">коллаж</span>
+        <span class="tag soft">продаётся · 180 000 ₽</span>
+      </div>
     </div>
-    <div class="room-art"><img src="images/r5.webp" alt="Коллаж, Резник" /></div>
+    <div class="room-art">
+      <div class="room-art-frame">
+        <img src="images/r5.webp" alt="Коллаж, Резник" />
+        <span class="art-caption">V / Люба Резник · «Тихий октябрь» · 2024</span>
+      </div>
+    </div>
   </section>
 
   <!-- Room 6: neon (dark) -->
   <section class="room" data-side="left" data-id="6" data-name="Неон">
+    <span class="room-num-bg">VI</span>
     <div class="room-text">
       <span class="room-no"><em>Зал</em> · VI</span>
-      <h2 class="room-title">Линия,<br>которая <em>думает</em>.</h2>
+      <h2 class="room-title">Линия, которая <em>думает</em>.</h2>
       <dl class="meta">
         <dt>Художник</dt><dd>Егор Веткин</dd>
         <dt>Название</dt><dd>«Ещё одна мысль вслух»</dd>
         <dt>Год · Техника</dt><dd>2025 · неоновая трубка, крепёж</dd>
         <dt>Длина</dt><dd>4.8 м в развёрнутом виде</dd>
       </dl>
-      <p>Последний зал, самый тихий и самый тёмный. Одна гнутая трубка без начала и без конца. Свечение тёплое — персикового оттенка, а не белого.</p>
-      <span class="tag">инсталляция</span>
+      <p>Последний зал — самый тихий и самый тёмный. Одна гнутая трубка без начала и без конца. Свечение тёплое — персикового оттенка, не белого.</p>
+      <div class="tag-row">
+        <span class="tag">инсталляция</span>
+        <span class="tag soft">продаётся · 520 000 ₽</span>
+      </div>
     </div>
-    <div class="room-art"><img src="images/r6.webp" alt="Неон, Веткин" /></div>
+    <div class="room-art">
+      <div class="room-art-frame">
+        <img src="images/r6.webp" alt="Неон, Веткин" />
+        <span class="art-caption">VI / Егор Веткин · «Ещё одна мысль вслух» · 2025</span>
+      </div>
+    </div>
   </section>
 
   <!-- Outro -->
   <section class="room" data-id="7" data-name="Выход">
-    <div class="room-text">
-      <span class="room-no"><em>Зал</em> · Выход</span>
-      <h2 class="room-title">Мы работаем<br><em>без</em> охранников.</h2>
-      <p>
-        Выставка длится 6 недель. Вход — бесплатно. Экскурсия с куратором — по четвергам в 19:00, запись не нужна. Работы можно купить — пишите в Telegram: <em>@rooms_curators</em>.
-      </p>
-      <div class="outro-stats">
-        <div><strong>6</strong><span>залов</span></div>
-        <div><strong>14 мин</strong><span>на визит</span></div>
-        <div><strong>0 ₽</strong><span>вход</span></div>
+    <span class="room-num-bg">·</span>
+    <div class="outro-wrap">
+      <div class="outro-main">
+        <span class="room-no"><em>На выходе</em></span>
+        <h2 class="room-title">Мы работаем<br>без <em>охранников</em>.</h2>
+        <p>
+          Никто не проверит билет, потому что его нет. Экскурсия с куратором — по четвергам в 19:00, без записи. Работы можно купить — напишите в Telegram <em>@rooms_curators</em> или подойдите к серой двери в конце коридора.
+        </p>
+        <div class="outro-stats">
+          <div class="stat"><strong>6</strong><span>залов</span></div>
+          <div class="stat"><strong>14 мин</strong><span>на визит</span></div>
+          <div class="stat"><strong>0 ₽</strong><span>вход</span></div>
+        </div>
+        <a href="#" class="outro-cta">Написать куратору <span class="ar">→</span></a>
       </div>
-      <a href="#" class="outro-cta">Записаться на экскурсию →</a>
+      <div class="outro-info">
+        <div class="info-block">
+          <span class="info-label">Адрес</span>
+          <span class="info-val">Москва, Солянка 1/2<small>вход со двора, третий подъезд, этаж 2</small></span>
+        </div>
+        <div class="info-block">
+          <span class="info-label">Часы</span>
+          <span class="info-val">Ср — Вс, 13:00 — 21:00<small>понедельник и вторник закрыто</small></span>
+        </div>
+        <div class="info-block">
+          <span class="info-label">Куратор</span>
+          <span class="info-val">Маша Гуляева<small>@rooms_curators · +7 910 430-11-04</small></span>
+        </div>
+        <div class="info-block">
+          <span class="info-label">Следующая выставка</span>
+          <span class="info-val">«Громкое / тихое» · 14.XII<small>шесть художников, одно правило</small></span>
+        </div>
+      </div>
     </div>
   </section>
 
@@ -429,7 +712,7 @@
 
 <!-- HINT -->
 <div class="hint">
-  <span><kbd>←</kbd><kbd>→</kbd> зал / <kbd>scroll</kbd> вперёд / перетащите</span>
+  <span><kbd>←</kbd><kbd>→</kbd> зал · <kbd>scroll</kbd> вперёд · тащите</span>
   <span>Rooms · private gallery · MSK</span>
 </div>
 
@@ -453,13 +736,18 @@
   }
   const dots = plan.querySelectorAll('.plan-dot');
 
+  function pad(n) { return String(n).padStart(2, '0'); }
+
   function go(i) {
     current = Math.max(0, Math.min(total - 1, i));
     track.style.transform = `translateX(-${current * 100}vw)`;
     dots.forEach((d, j) => d.classList.toggle('current', j === current));
     nowRoom.textContent = rooms[current].dataset.name;
-    nowMeta.textContent = `${current} / ${total - 1}`;
+    nowMeta.textContent = `${pad(current)} / ${pad(total - 1)}`;
+    // sync HUD to dark rooms
+    document.body.classList.toggle('is-dark', current === 6);
   }
+  window.go = go;
 
   go(0);
 
@@ -479,7 +767,7 @@
     if (Math.abs(d) < 10) return;
     wheelLock = true;
     go(d > 0 ? current + 1 : current - 1);
-    setTimeout(() => { wheelLock = false; }, 700);
+    setTimeout(() => { wheelLock = false; }, 750);
   }, { passive: false });
 
   // Drag
@@ -504,7 +792,7 @@
     else go(current);
   });
 
-  // Touch (mobile vertical scroll fallback — allow horizontal via touchmove)
+  // Touch
   let touch = { x: 0, y: 0 };
   window.addEventListener('touchstart', e => {
     touch.x = e.touches[0].clientX; touch.y = e.touches[0].clientY;
